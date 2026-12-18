@@ -16,6 +16,42 @@ This is a fork/rewrite of WarFront.io. Credit to https://github.com/WarFrontIO.
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Assets: CC BY-SA 4.0](https://img.shields.io/badge/Assets-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
 
+## Run the simulation without Vite
+
+Use Node 24.15+ (24.x) and npm 12.1+ (12.x) from the repository root.
+For an engine-only checkout, install just the standalone workspace.
+
+```sh
+npm ci --ignore-scripts -w @openfront/engine-standalone
+npm run engine
+```
+
+This runs the existing `GameRunner` on the compact World map with 64 bots
+and the default nations. It skips forward through spawning, runs 500 turns,
+then prints the game state. No Vite, API keys, server, or browser are needed.
+If you already installed the full project, skip the install command.
+
+- `npm run engine -- 1000 myseed` runs up to 1,000 turns with a specific seed.
+- `npm run engine:test` checks expansion and deterministic replay.
+- `npm run engine:build` uses esbuild to produce two self-contained files in
+  `packages/engine-standalone/dist/`. Open `index.html` to watch, pause, or
+  restart the simulation. This file can also go in a GitHub Pages publishing
+  folder. Keep the source link pointing to the version you publish.
+- Import `engine.mjs` to use the simulation in Node or a browser. It exports
+  the original `createGameRunner` for custom games and `createWorld` for a
+  local spectator match.
+
+```js
+import { createWorld } from "./packages/engine-standalone/dist/engine.mjs";
+
+const world = await createWorld({ seed: "world001", bots: 64 });
+world.step(); // Advance one turn. Returns false once a winner exists.
+console.log(world.stats(), world.game.width());
+```
+
+The viewer shows territory and live totals. The regular playable client
+still uses Vite. Its setup instructions follow below.
+
 ## License
 
 OpenFront source code is licensed under the **GNU Affero General Public License v3.0**
