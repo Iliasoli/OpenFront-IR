@@ -1,0 +1,35 @@
+name: Standalone engine
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/standalone-engine.yml"
+      - "packages/engine-standalone/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            packages
+            resources/maps/world
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --global --ignore-scripts npm@12.1.0
+      - run: npm ci --ignore-scripts -w @openfront/engine-standalone
+      - run: test ! -e node_modules/vite
+      - run: npm run engine:test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: standalone-engine
+          path: packages/engine-standalone/dist/
+          if-no-files-found: error
